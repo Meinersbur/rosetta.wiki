@@ -20,3 +20,47 @@ GCC
 cmake: /soft/compilers/gcc/8.2.0/linux-rhel7-x86_64/lib64/libstdc++.so.6: version `GLIBCXX_3.4.26' not found (required by cmake)
 ```
 cmake requires the libstdc++ from gcc 10.1 which is not found anymore after `module load gcc/8.2.0` (broken module) 
+
+## Run Rosetta in JLSE
+
+- SSH to login.jlse.anl.gov
+```
+ssh USERNAME@login.jlse.anl.gov
+```
+
+- List nodes
+```
+nodelist
+```
+- Get interactive node with Nvidia GPU
+```
+qsub -n 1 -q gpu_a100 -t 01:00:00 -I
+```
+- Load necessary modules
+```
+module use /soft/modulefiles
+module purge
+module load cmake/3.23.2
+module load intel/oneapi/release/2023.0.0
+module load compiler/latest
+module load intel_compute_runtime/release
+module load cuda
+```
+- Create and activate a Python virtual environment
+```
+python3 -m venv venv
+source venv/bin/activate 
+```
+- Clone the Git repository
+```
+git clone https://github.com/Meinersbur/rosetta.git
+```
+- Install dependencies
+```
+cd rosetta
+pip install -r requirements.txt
+```
+- Run Rosetta with a specific problem size file
+```
+python rosetta.py --bench --cmake-def=CMAKE_C_COMPILER=icx --cmake-def=CMAKE_CXX_COMPILER=icpx --problemsizefile large
+```
