@@ -103,3 +103,37 @@ export LD_LIBRARY_PATH=$PWD/build/lib:$LD_LIBRARY_PATH
 clang++ -std=c++17 -O3 -fsycl -fsycl-targets=nvptx64-nvidia-cuda -Xsycl-target-backend -Xsycl-target-backend -o op_simple-sycl-app simple-sycl-app.cpp
 clang++ -fsycl -fsycl-targets=nvptx64-nvidia-cuda -o op_simple-sycl-app simple-sycl-app.cpp
 ```
+
+## Run Rosetta SYCL benchmarks in JLSE
+### Using Intel LLVM SYCL
+```
+module purge
+module use /soft/modulefiles/
+module load cuda/11.6.2 spack ninja cmake gcc/11.1.0
+
+export DPCPP_HOME=~/llvm
+export PATH=$DPCPP_HOME/llvm/build/bin:$PATH
+export LD_LIBRARY_PATH=$DPCPP_HOME/llvm/build/lib:$LD_LIBRARY_PATH
+
+#create a 'release' folder outside 'rosetta' folder
+cd release
+cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -S ../rosetta/ -B . -GNinja
+ninja 
+./verify.py
+./bench.py
+```
+### Using Intel OneAPI SYCL
+```
+module use /soft/modulefiles
+module load intel/oneapi/release/2023.0.0
+module load compiler/latest
+module load cuda
+module load cmake/3.23.2
+
+#create a 'release' folder outside 'rosetta' folder
+cd release
+cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icpx -S ../rosetta/ -B . -GNinja
+ninja 
+./verify.py
+./bench.py
+```
