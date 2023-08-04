@@ -5,7 +5,7 @@ python 3.9
 |         | Serial | Openmp-parallel | Openmp-task | CUDA | OpenMP-Target | SYCL |
 |---------|--------|-----------------|-------------|------|---------------|------|
 | g++     | >= 9.2 |                 |             |      |               |      |
-| clang++ | >= 16  |                 |             |      |               |      |
+| clang++ | >= 16  |                 |             |      |               | >=17 |
 | nvcc/gcc |        |                |            | nvcc 11.6, gcc 9.2 |               |      |
 | nvcc/clang |      |              |          |  |               |      |
 | nvc (pgi)  | |                 |             |      |               |      |
