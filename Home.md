@@ -64,3 +64,42 @@ pip install -r requirements.txt
 ```
 python rosetta.py --bench --cmake-def=CMAKE_C_COMPILER=icx --cmake-def=CMAKE_CXX_COMPILER=icpx --problemsizefile large
 ```
+
+
+## Intel LLVM SYCL setup in JLSE
+- Build LLVM SYCL with support for Nvidia CUDA
+https://github.com/intel/llvm/blob/sycl/sycl/doc/GetStartedGuide.md#build-dpc-toolchain-with-support-for-nvidia-cuda
+```
+module purge
+module use /soft/modulefiles/
+module load cuda/11.6.2 spack ninja cmake gcc/11.1.0
+module list
+
+declare cuda_version="$(module info-loaded cuda)"
+declare cuda_version="${cuda_version#cuda/}"
+echo $cuda_version
+export GCC_ROOT=/soft/compilers/gcc/11.1.0/x86_64-suse-linux
+
+mkdir llvm
+cd llvm
+
+git clone --config core.autocrlf=false https://github.com/intel/llvm -b sycl
+
+cd llvm
+
+CUDA_LIB_PATH=/soft/compilers/cuda/cuda-$cuda_version/lib64/stubs CC=`which gcc` CXX=`which g++` python3 $PWD/buildbot/configure.py --cuda --cmake-opt="-DCUDA_TOOLKIT_ROOT_DIR=/soft/compilers/cuda/cuda-$cuda_version/" --cmake-opt="-DSYCL_LIBDEVICE_GCC_TOOLCHAIN=${GCC_ROOT}" --cmake-opt="-DGCC_INSTALL_PREFIX=${GCC_ROOT}"
+
+python3 $PWD/buildbot/compile.py -j16
+
+#to compile and run:
+#$DPCPP_HOME/llvm_multistreams/build/bin/clang++ -std=c++17 -O3 -fsycl -fsycl-targets=nvptx64-nvidia-cuda -Xsycl-target-backend -Xsycl-target-backend '--cuda-gpu-arch=sm_80' --cuda-path=/soft/compilers/cuda/cuda-11.0.2/ *.cpp -o a.out
+#LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$DPCPP_HOME/llvm/build_cuda/lib ./a.out
+
+export PATH=$PWD/build/bin:$PATH
+export LD_LIBRARY_PATH=$PWD/build/lib:$LD_LIBRARY_PATH
+
+
+##Test command (run a sample SYCL code simple-sycl-app.cpp):
+clang++ -std=c++17 -O3 -fsycl -fsycl-targets=nvptx64-nvidia-cuda -Xsycl-target-backend -Xsycl-target-backend -o op_simple-sycl-app simple-sycl-app.cpp
+clang++ -fsycl -fsycl-targets=nvptx64-nvidia-cuda -o op_simple-sycl-app simple-sycl-app.cpp
+```
