@@ -137,3 +137,28 @@ ninja
 ./verify.py
 ./bench.py
 ```
+
+
+## Run HIP Benchmark in JLSE:
+### Using ROCm compiler 
+- Login and get an interactive node in JLSE:
+```shell
+ssh USERNAME@login.jlse.anl.gov
+nodelist
+# Get an AMD GPU
+qsub -n 1 -q gpu_amd_mi50 -t 01:00:00 -I
+```
+- Load modules:
+```shell
+module use /soft/modulefiles
+module purge
+module load rocm/5.5.0
+module load cmake
+module load gcc/12.2.0
+export PATH="/soft/compilers/rocm/rocm-5.5.0/llvm/bin:$PATH"
+```
+- Run HIP benchmarks
+```shell
+cd rosetta
+rm -rf build
+python rosetta.py --bench --filter-include-program-substr idioms --filter-include-ppm-exact hip --cmake-def=ROSETTA_PPM_OPENMP_TARGET=OFF
