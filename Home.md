@@ -161,9 +161,8 @@ export PATH="/soft/compilers/rocm/rocm-5.5.0/llvm/bin:$PATH"
 cd rosetta
 rm -rf build
 python rosetta.py --bench --filter-include-program-substr idioms --filter-include-ppm-exact hip --cmake-def=ROSETTA_PPM_OPENMP_TARGET=OFF
-- Verify HIP code
 ```
-shell
+- Verify HIP code
+```shell
 python rosetta.py --verify --filter-include-program-substr idioms --filter-include-ppm-exact hip --cmake-def=ROSETTA_PPM_OPENMP_TARGET=OFF
-
 ```
