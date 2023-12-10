@@ -1,7 +1,3 @@
-cmake >= 3.19
-python 3.9
-
-
 |         | Serial | Openmp-parallel | Openmp-task | CUDA | OpenMP-Target | SYCL |
 |---------|--------|-----------------|-------------|------|---------------|------|
 | g++     | >= 9.2 |                 |             |      |               |      |
@@ -11,6 +7,9 @@ python 3.9
 | nvc (pgi)  | |                 |             |      |               |      |
 | icpx    |        |                 |             |      |               |      |
 |         |        |                 |             |      |               |      |
+
+- cmake >= 3.19
+- python >= 3.9
 
 GCC
 ----------
@@ -46,9 +45,9 @@ module load compiler/latest
 module load intel_compute_runtime/release
 module load cuda
 ```
-- Create and activate a Python virtual environment
+- Create and activate a Python virtual environment (>= Python 3.9)
 ```
-python3 -m venv venv
+/usr/bin/python3.11 -m venv venv
 source venv/bin/activate 
 ```
 - Clone the Git repository
@@ -162,3 +161,9 @@ export PATH="/soft/compilers/rocm/rocm-5.5.0/llvm/bin:$PATH"
 cd rosetta
 rm -rf build
 python rosetta.py --bench --filter-include-program-substr idioms --filter-include-ppm-exact hip --cmake-def=ROSETTA_PPM_OPENMP_TARGET=OFF
+- Verify HIP code
+```
+shell
+python rosetta.py --verify --filter-include-program-substr idioms --filter-include-ppm-exact hip --cmake-def=ROSETTA_PPM_OPENMP_TARGET=OFF
+
+```
